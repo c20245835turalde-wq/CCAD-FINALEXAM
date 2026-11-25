@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Customer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class ApplianceAndClaimListingTest extends TestCase
@@ -42,7 +43,7 @@ class ApplianceAndClaimListingTest extends TestCase
                 ->where('appliances.data.0.appliance_type', 'Refrigerator')
                 ->where('appliances.data.0.customer.name', 'Jamie Rivera')
                 ->where('appliances.data.0.customer.phone', '555-0100')
-                ->where('appliances.data.0.warranty_policy.warranty_expiry', fn ($value) => str_starts_with($value, '2027-01-15')));
+                ->where('appliances.data.0.warranty_policy.warranty_expiry', fn ($value) => Carbon::parse($value)->timezone(config('app.timezone'))->toDateString() === '2027-01-15'));
     }
 
     public function test_claim_index_prompts_to_register_an_appliance_when_none_exist(): void

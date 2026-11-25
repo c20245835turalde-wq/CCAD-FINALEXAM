@@ -12,18 +12,10 @@ use Inertia\Response;
 
 class ApplianceController extends Controller
 {
-    public function index(): Response
+    public function index(WarrantyService $service): Response
     {
         return Inertia::render('appliances/index', [
-            'appliances' => Appliance::query()
-                ->select(['id', 'customer_id', 'appliance_type', 'model_number', 'serial_number', 'purchase_date'])
-                ->with([
-                    'customer:id,name,phone',
-                    'warrantyPolicy:id,appliance_id,warranty_expiry',
-                ])
-                ->orderByDesc('id')
-                ->paginate(15)
-                ->withQueryString(),
+            'appliances' => $service->applianceListing(),
         ]);
     }
 
@@ -39,7 +31,7 @@ class ApplianceController extends Controller
         return to_route('appliances.index')->with('success', 'Appliance registered successfully.');
     }
 
-    public function update(UpdateApplianceRequest $request, int $appliance, WarrantyService $service): RedirectResponse
+    public function update(UpdateApplianceRequest $request, Appliance $appliance, WarrantyService $service): RedirectResponse
     {
         $service->updateAppliance($appliance, $request->validated());
 

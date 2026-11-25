@@ -151,8 +151,24 @@
     * {
         @apply border-border;
     }
-
     body {
         @apply bg-background text-foreground;
     }
+}
+
+/* Clearpanel-style application shell */
+[data-slot="sidebar-container"] {
+    background: #08212d;
+}
+[data-slot="sidebar-inset"] {
+    background: #0b2b38;
+}
+[data-slot="sidebar-menu-button"][data-active="true"] {
+    background: #0e5963;
+    color: #eefcff;
+    box-shadow: inset 3px 0 #23bdba;
+}
+[data-slot="sidebar-menu-button"]:hover {
+    background: #123c49;
+    color: #eefcff;
 }

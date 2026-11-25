@@ -28,8 +28,8 @@ class ProfileUpdateTest extends TestCase
         $response = $this
             ->actingAs($user)
             ->patch('/settings/profile', [
-                'name' => 'Test User',
-                'email' => 'test@example.com',
+                'name' => ' <b>Test User</b> ',
+                'email' => ' TEST@example.com ',
             ]);
 
         $response

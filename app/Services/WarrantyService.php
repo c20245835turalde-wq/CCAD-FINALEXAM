@@ -7,11 +7,59 @@ use App\Models\Customer;
 use App\Models\WarrantyClaim;
 use App\Models\WarrantyPolicy;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class WarrantyService
 {
+    public function applianceListing(): LengthAwarePaginator
+    {
+        return Appliance::query()
+            ->select(['id', 'customer_id', 'appliance_type', 'model_number', 'serial_number', 'purchase_date'])
+            ->with([
+                'customer:id,name,phone',
+                'warrantyPolicy:id,appliance_id,warranty_expiry',
+            ])
+            ->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
+    }
+
+    /**
+     * @return array{hasAppliances: bool, claims: LengthAwarePaginator}
+     */
+    public function claimListing(): array
+    {
+        return [
+            'hasAppliances' => Appliance::exists(),
+            'claims' => WarrantyClaim::query()
+                ->select(['id', 'warranty_policy_id', 'claim_date', 'defect_description', 'claim_status'])
+                ->with([
+                    'warrantyPolicy:id,appliance_id',
+                    'warrantyPolicy.appliance:id,customer_id,appliance_type,serial_number',
+                    'warrantyPolicy.appliance.customer:id,name',
+                    'payout:id,warranty_claim_id,approved_amount',
+                ])
+                ->orderByDesc('claim_date')
+                ->paginate(15)
+                ->withQueryString(),
+        ];
+    }
+
+    /**
+     * @return Collection<int, Appliance>
+     */
+    public function appliancesForClaimForm(): Collection
+    {
+        return Appliance::query()
+            ->select(['id', 'customer_id', 'appliance_type', 'serial_number'])
+            ->with('customer:id,name')
+            ->orderBy('serial_number')
+            ->get();
+    }
+
     public function createAppliance(array $data): Appliance
     {
         return DB::transaction(function () use ($data) {
@@ -36,16 +84,10 @@ class WarrantyService
         });
     }
 
-    public function updateAppliance(int $id, array $data): Appliance
+    public function updateAppliance(Appliance $appliance, array $data): Appliance
     {
-        return DB::transaction(function () use ($id, $data) {
-            $appliance = Appliance::query()
-                ->select(['id', 'customer_id'])
-                ->with([
-                    'customer:id',
-                    'warrantyPolicy:id,appliance_id',
-                ])
-                ->findOrFail($id);
+        return DB::transaction(function () use ($appliance, $data) {
+            $appliance->loadMissing(['customer', 'warrantyPolicy']);
 
             $appliance->customer->update([
                 'name' => $this->cleanText($data['customer_name']),
@@ -76,10 +118,9 @@ class WarrantyService
         });
     }
 
-    public function updateClaim(int $id, array $data): WarrantyClaim
+    public function updateClaim(WarrantyClaim $claim, array $data): WarrantyClaim
     {
-        return DB::transaction(function () use ($id, $data) {
-            $claim = WarrantyClaim::findOrFail($id);
+        return DB::transaction(function () use ($claim, $data) {
             $policy = WarrantyPolicy::where('appliance_id', $data['appliance_id'])->firstOrFail();
 
             return $this->saveClaim($policy, $claim, $data);

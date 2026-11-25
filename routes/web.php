@@ -1,10 +1,8 @@
 <?php
 
 use App\Http\Controllers\ApplianceController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\WarrantyClaimController;
-use App\Models\Appliance;
-use App\Models\WarrantyClaim;
-use App\Models\WarrantyPolicy;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -13,21 +11,7 @@ Route::get('/', function () {
 })->name('home');
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard', [
-            'stats' => [
-                'appliances' => Appliance::count(),
-                'activeWarranties' => WarrantyPolicy::whereDate('warranty_expiry', '>=', today())->count(),
-                'pendingClaims' => WarrantyClaim::where('claim_status', 'pending')->count(),
-                'approvedClaims' => WarrantyClaim::where('claim_status', 'approved')->count(),
-            ],
-            'recentClaims' => WarrantyClaim::with(['warrantyPolicy.appliance.customer'])
-                ->orderByDesc('claim_date')
-                ->orderByDesc('id')
-                ->limit(5)
-                ->get(),
-        ]);
-    })->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::resource('appliances', ApplianceController::class)->only(['index', 'create', 'store', 'update']);
     Route::resource('warranty-claims', WarrantyClaimController::class)->only(['index', 'create', 'store', 'update']);
