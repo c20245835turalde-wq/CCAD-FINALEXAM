@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { CalendarDays, FilePlus2, Plus, RefreshCw, Search } from 'lucide-react';
@@ -36,8 +37,13 @@ export default function Dashboard({ stats, recentClaims }: { stats: DashboardSta
             <main className="min-h-[calc(100vh-70px)] bg-[#0b2b38] p-5 text-[#b9d4dd] md:p-7">
                 <div className="mb-5 flex items-end justify-between">
                     <div>
+<<<<<<< HEAD
                         <p className="text-[11px] text-[#73a4b2]">Welcome back!</p>
                         <h1 className="mt-0.5 text-[20px] font-semibold text-[#edfaff]">{auth.user.name}</h1>
+=======
+                        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+                        <p className="text-muted-foreground mt-1 text-sm">An overview of your appliances and warranty claims.</p>
+>>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
                     </div>
                     <div className="flex gap-2">
                         <Button asChild className="h-9 rounded-[4px] border border-[#2c9d99] bg-[#0d4f5a] px-4 text-[11px] text-white hover:bg-[#14616a]">
@@ -49,6 +55,7 @@ export default function Dashboard({ stats, recentClaims }: { stats: DashboardSta
                     </div>
                 </div>
 
+<<<<<<< HEAD
                 <section className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
                     {[
                         ['New', stats.appliances, 'Registered', 'text-[#55d5df]'],
@@ -79,6 +86,64 @@ export default function Dashboard({ stats, recentClaims }: { stats: DashboardSta
                             <div className="ml-auto flex gap-2">
                                 <button className="grid size-7 place-items-center rounded-[3px] border border-[#285565]"><Search className="size-3" /></button>
                                 <button className="grid size-7 place-items-center rounded-[3px] border border-[#285565]"><CalendarDays className="size-3" /></button>
+=======
+                <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Summary">
+                    {summaryItems.map(({ key, label, icon: Icon, href }) => (
+                        <Card key={key}>
+                            <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
+                                <CardTitle className="text-muted-foreground text-sm font-medium">{label}</CardTitle>
+                                <Icon className="text-muted-foreground size-4" aria-hidden="true" />
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-3xl font-semibold">{stats[key]}</p>
+                                <Link href={href} className="text-muted-foreground hover:text-foreground mt-3 inline-flex items-center gap-1 text-sm">
+                                    View details <ArrowRight className="size-3.5" aria-hidden="true" />
+                                </Link>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </section>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-lg">Recent warranty claims</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        {recentClaims.length > 0 ? (
+                            <div className="divide-y">
+                                {recentClaims.map((claim) => (
+                                    <div
+                                        key={claim.id}
+                                        className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                                    >
+                                        <div className="min-w-0">
+                                            <p className="font-medium">
+                                                {claim.warranty_policy.appliance.appliance_type}
+                                                <span className="text-muted-foreground font-normal">
+                                                    {' '}
+                                                    · {claim.warranty_policy.appliance.customer.name}
+                                                </span>
+                                            </p>
+                                            <p className="text-muted-foreground mt-1 truncate text-sm">
+                                                {claim.defect_description} · Serial {claim.warranty_policy.appliance.serial_number}
+                                            </p>
+                                        </div>
+                                        <div className="flex shrink-0 items-center gap-3 text-sm">
+                                            <span className="text-muted-foreground">{claim.claim_date}</span>
+                                            <span className="bg-muted rounded-full px-2.5 py-1 font-medium capitalize">{claim.claim_status}</span>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="rounded-lg border border-dashed px-6 py-10 text-center">
+                                <ShieldCheck className="text-muted-foreground mx-auto size-8" aria-hidden="true" />
+                                <h2 className="mt-3 font-medium">No warranty claims yet</h2>
+                                <p className="text-muted-foreground mt-1 text-sm">Claims you file will show up here.</p>
+                                <Button className="mt-4" variant="outline" asChild>
+                                    <Link href="/warranty-claims/create">File your first claim</Link>
+                                </Button>
+>>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
                             </div>
                         </div>
                         <div className="overflow-x-auto">

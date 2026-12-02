@@ -22,6 +22,12 @@ class ProfileController extends Controller
         ]);
     }
 
+<<<<<<< HEAD
+=======
+    /**
+     * Update the user's profile settings.
+     */
+>>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
     public function update(ProfileUpdateRequest $request, AccountService $service): RedirectResponse
     {
         $service->updateProfile($request->user(), $request->validated());
@@ -29,9 +35,20 @@ class ProfileController extends Controller
         return to_route('profile.edit');
     }
 
+<<<<<<< HEAD
     public function destroy(DeleteProfileRequest $request, AccountService $service): RedirectResponse
     {
         $user = $request->user();
+=======
+    /**
+     * Delete the user's account.
+     */
+    public function destroy(DeleteProfileRequest $request, AccountService $service): RedirectResponse
+    {
+        $user = $request->user();
+
+        auth()->logout();
+>>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
         $service->delete($user);
 
         $request->session()->invalidate();

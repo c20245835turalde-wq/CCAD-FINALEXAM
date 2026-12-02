@@ -118,11 +118,21 @@ export default function ApplianceIndex({ appliances }: { appliances: Paginated<A
                         )}
                     </section>
                 ) : (
+<<<<<<< HEAD
                     <section className="rounded-[5px] border border-dashed border-[#1d4654] bg-[#0d3040] px-6 py-12 text-center">
                         <Refrigerator className="mx-auto size-9 text-[#73a4b2]" aria-hidden="true" />
                         <h2 className="mt-4 font-medium text-[#e1f2f6]">No appliances registered yet</h2>
                         <p className="mt-1 text-[11px] text-[#789dab]">Register an appliance to keep its warranty and customer details in one place.</p>
                         <Button asChild className="mt-5 h-9 rounded-[4px] border border-[#40b9b2] bg-[#178e8c] px-4 text-[11px] text-white hover:bg-[#20a09c]">
+=======
+                    <div className="rounded-lg border border-dashed px-6 py-12 text-center">
+                        <Refrigerator className="text-muted-foreground mx-auto size-9" aria-hidden="true" />
+                        <h2 className="mt-4 font-medium">No appliances registered yet</h2>
+                        <p className="text-muted-foreground mt-1 text-sm">
+                            Register an appliance to keep its warranty and customer details in one place.
+                        </p>
+                        <Button className="mt-5" asChild>
+>>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
                             <Link href={route('appliances.create')}>Register your first appliance</Link>
                         </Button>
                     </section>

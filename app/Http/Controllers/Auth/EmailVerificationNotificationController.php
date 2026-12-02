@@ -14,7 +14,11 @@ class EmailVerificationNotificationController extends Controller
      */
     public function store(Request $request, AccountService $service): RedirectResponse
     {
+<<<<<<< HEAD
         if (! $service->sendVerificationNotification($request->user())) {
+=======
+        if (! $service->sendEmailVerificationNotification($request->user())) {
+>>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
             return redirect()->intended(route('dashboard', absolute: false));
         }
 
