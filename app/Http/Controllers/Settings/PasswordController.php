@@ -21,11 +21,6 @@ class PasswordController extends Controller
         ]);
     }
 
-<<<<<<< HEAD
-    public function update(UpdatePasswordRequest $request, AccountService $service): RedirectResponse
-    {
-        $service->updatePassword($request->user(), $request->validated('password'));
-=======
     /**
      * Update the user's password.
      */
@@ -34,7 +29,6 @@ class PasswordController extends Controller
         $validated = $request->validated();
 
         $service->updatePassword($request->user(), $validated['password']);
->>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
 
         return back();
     }

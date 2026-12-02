@@ -2,10 +2,6 @@
 
 namespace App\Http\Requests;
 
-<<<<<<< HEAD
-class UpdateWarrantyClaimRequest extends WarrantyClaimRequest
-{
-=======
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -55,5 +51,4 @@ class UpdateWarrantyClaimRequest extends FormRequest
             'approved_amount.decimal' => 'The approved amount may have no more than two decimal places.',
         ];
     }
->>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
 }

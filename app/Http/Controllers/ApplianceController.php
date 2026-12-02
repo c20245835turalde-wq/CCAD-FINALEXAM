@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreApplianceRequest;
 use App\Http\Requests\UpdateApplianceRequest;
+use App\Models\Appliance;
 use App\Services\WarrantyService;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -14,11 +15,7 @@ class ApplianceController extends Controller
     public function index(WarrantyService $service): Response
     {
         return Inertia::render('appliances/index', [
-<<<<<<< HEAD
             'appliances' => $service->applianceListing(),
-=======
-            'appliances' => $service->applianceListings(),
->>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
         ]);
     }
 

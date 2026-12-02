@@ -6,16 +6,11 @@ use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Events\Verified;
-<<<<<<< HEAD
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-=======
-use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
->>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
 
 class AccountService
 {
@@ -24,18 +19,11 @@ class AccountService
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
-<<<<<<< HEAD
             'password' => Hash::make($data['password']),
         ]);
 
         event(new Registered($user));
         Auth::login($user);
-=======
-            'password' => $data['password'],
-        ]);
-
-        event(new Registered($user));
->>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
 
         return $user;
     }
@@ -53,16 +41,11 @@ class AccountService
 
     public function updatePassword(User $user, string $password): void
     {
-<<<<<<< HEAD
         $user->update(['password' => Hash::make($password)]);
-=======
-        $user->update(['password' => $password]);
->>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
     }
 
     public function delete(User $user): void
     {
-<<<<<<< HEAD
         Auth::guard('web')->logout();
         $user->delete();
     }
@@ -118,12 +101,6 @@ class AccountService
     }
 
     public function sendVerificationNotification(User $user): bool
-=======
-        $user->delete();
-    }
-
-    public function sendEmailVerificationNotification(User $user): bool
->>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
     {
         if ($user->hasVerifiedEmail()) {
             return false;
@@ -134,7 +111,6 @@ class AccountService
         return true;
     }
 
-<<<<<<< HEAD
     public function verifyEmail(User $user): void
     {
         if ($user->hasVerifiedEmail()) {
@@ -145,29 +121,4 @@ class AccountService
             event(new Verified($user));
         }
     }
-=======
-    public function markEmailAsVerified(User $user): void
-    {
-        if (! $user->hasVerifiedEmail() && $user->markEmailAsVerified()) {
-            event(new Verified($user));
-        }
-    }
-
-    public function sendPasswordResetLink(string $email): string
-    {
-        return Password::sendResetLink(['email' => $email]);
-    }
-
-    public function resetPassword(array $data): string
-    {
-        return Password::reset($data, function (User $user) use ($data) {
-            $user->forceFill([
-                'password' => $data['password'],
-                'remember_token' => Str::random(60),
-            ])->save();
-
-            event(new PasswordReset($user));
-        });
-    }
->>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
 }

@@ -30,7 +30,6 @@ export default function ApplianceCreate() {
             ]}
         >
             <Head title="Register appliance" />
-<<<<<<< HEAD
             <main className="min-h-[calc(100vh-70px)] bg-[#0b2b38] p-5 text-[#b9d4dd] md:p-7">
                 <div className="mb-5">
                     <p className="text-[11px] text-[#73a4b2]">Inventory</p>
@@ -107,46 +106,6 @@ export default function ApplianceCreate() {
                     <div className="mt-6 flex gap-3 border-t border-[#1d4654] pt-5">
                         <Button disabled={processing} className="h-9 rounded-[4px] border border-[#40b9b2] bg-[#178e8c] px-4 text-[11px] text-white hover:bg-[#20a09c]">Save appliance</Button>
                         <Button asChild variant="outline" className="h-9 rounded-[4px] border-[#2d5966] bg-transparent px-4 text-[11px] text-[#a9c8d0] hover:bg-[#123c49] hover:text-[#dffaff]">
-=======
-            <div className="max-w-2xl space-y-6 p-4">
-                <h1 className="text-2xl font-semibold">Register appliance</h1>
-                <form onSubmit={submit} className="grid gap-5">
-                    {(
-                        [
-                            ['customer_name', 'Customer name', 'text'],
-                            ['customer_phone', 'Customer phone', 'tel'],
-                            ['model_number', 'Model number', 'text'],
-                            ['serial_number', 'Serial number', 'text'],
-                            ['purchase_date', 'Purchase date', 'date'],
-                            ['warranty_expiry', 'Warranty expiry', 'date'],
-                        ] as const
-                    ).map(([field, label, type]) => (
-                        <div key={field} className="grid gap-2">
-                            <Label htmlFor={field}>{label}</Label>
-                            <Input id={field} type={type} value={data[field]} onChange={(event) => setData(field, event.target.value)} required />
-                            <InputError message={errors[field]} />
-                        </div>
-                    ))}
-                    <div className="grid gap-2">
-                        <Label htmlFor="appliance_type">Appliance type</Label>
-                        <select
-                            id="appliance_type"
-                            className="border-input bg-background h-10 rounded-md border px-3"
-                            value={data.appliance_type}
-                            onChange={(event) => setData('appliance_type', event.target.value)}
-                            required
-                        >
-                            <option value="">Select an appliance type</option>
-                            <option value="Major appliances">Major appliances</option>
-                            <option value="Small Appliances">Small Appliances</option>
-                            <option value="Consumer electronic">Consumer electronic</option>
-                        </select>
-                        <InputError message={errors.appliance_type} />
-                    </div>
-                    <div className="flex gap-3">
-                        <Button disabled={processing}>Save appliance</Button>
-                        <Button asChild variant="outline">
->>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
                             <Link href={route('appliances.index')}>Cancel</Link>
                         </Button>
                     </div>

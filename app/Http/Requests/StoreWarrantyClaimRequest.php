@@ -4,8 +4,6 @@ namespace App\Http\Requests;
 
 class StoreWarrantyClaimRequest extends WarrantyClaimRequest
 {
-<<<<<<< HEAD
-=======
     use Concerns\SanitizesInput;
 
     protected function prepareForValidation(): void
@@ -50,5 +48,4 @@ class StoreWarrantyClaimRequest extends WarrantyClaimRequest
             'approved_amount.decimal' => 'The approved amount may have no more than two decimal places.',
         ];
     }
->>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
 }

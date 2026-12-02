@@ -3,12 +3,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-<<<<<<< HEAD
 import { BarChart3, FileText, LayoutDashboard, Package, Settings, Users } from 'lucide-react';
-=======
-import { LayoutGrid, Refrigerator, ShieldCheck } from 'lucide-react';
-import AppLogo from './app-logo';
->>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
 
 const mainNavItems: NavItem[] = [
     {
@@ -34,16 +29,9 @@ const mainNavItems: NavItem[] = [
     {
         title: 'Appointments',
         url: '/warranty-claims',
-<<<<<<< HEAD
         icon: BarChart3,
     },
 ];
-
-=======
-        icon: ShieldCheck,
-    },
-];
->>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
 export function AppSidebar() {
     return (
         <Sidebar collapsible="icon" variant="sidebar" className="border-r-0 bg-[#08212d] text-[#d8edf4]">
@@ -71,11 +59,7 @@ export function AppSidebar() {
                 ]} />
             </SidebarContent>
 
-<<<<<<< HEAD
             <SidebarFooter className="border-t border-[#1d4655] p-3">
-=======
-            <SidebarFooter className="mb-10 flex flex-col gap-2">
->>>>>>> 7d9fd378136c1ecab2ffb7547e458d6fe07bac27
                 <NavUser />
             </SidebarFooter>
         </Sidebar>
