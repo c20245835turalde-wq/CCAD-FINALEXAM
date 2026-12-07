@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ApplianceIndexRequest;
 use App\Http\Requests\StoreApplianceRequest;
 use App\Http\Requests\UpdateApplianceRequest;
 use App\Models\Appliance;
@@ -12,11 +13,9 @@ use Inertia\Response;
 
 class ApplianceController extends Controller
 {
-    public function index(WarrantyService $service): Response
+    public function index(ApplianceIndexRequest $request, WarrantyService $service): Response
     {
-        return Inertia::render('appliances/index', [
-            'appliances' => $service->applianceListing(),
-        ]);
+        return Inertia::render('appliances/index', $service->applianceListing($request->validated()));
     }
 
     public function create(): Response

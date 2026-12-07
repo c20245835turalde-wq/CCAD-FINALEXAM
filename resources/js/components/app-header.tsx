@@ -2,7 +2,9 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Icon } from '@/components/icon';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
 import { NavigationMenu, NavigationMenuItem, NavigationMenuList, navigationMenuTriggerStyle } from '@/components/ui/navigation-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -12,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { type BreadcrumbItem, type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { BookOpen, Folder, LayoutGrid, Menu, Search } from 'lucide-react';
+import { useState } from 'react';
 import AppLogo from './app-logo';
 import AppLogoIcon from './app-logo-icon';
 
@@ -46,6 +49,16 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
     const page = usePage<SharedData>();
     const { auth } = page.props;
     const getInitials = useInitials();
+    const [searchOpen, setSearchOpen] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
+    const searchItems = [
+        { title: 'Dashboard', description: 'View your account overview', href: route('dashboard') },
+        { title: 'Appliances', description: 'Browse registered appliances', href: route('appliances.index') },
+        { title: 'Warranty claims', description: 'Review claim records and status', href: route('warranty-claims.index') },
+        { title: 'Profile settings', description: 'Update your account details', href: route('profile.edit') },
+        { title: 'Password settings', description: 'Change your password', href: route('password.edit') },
+    ].filter((item) => `${item.title} ${item.description}`.toLowerCase().includes(searchTerm.trim().toLowerCase()));
+
     return (
         <>
             <div className="border-sidebar-border/80 border-b">
@@ -126,9 +139,45 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
 
                     <div className="ml-auto flex items-center space-x-2">
                         <div className="relative flex items-center space-x-1">
-                            <Button variant="ghost" size="icon" className="group h-9 w-9 cursor-pointer">
-                                <Search className="!size-5 opacity-80 group-hover:opacity-100" />
-                            </Button>
+                            <Dialog
+                                open={searchOpen}
+                                onOpenChange={(open) => {
+                                    setSearchOpen(open);
+                                    if (!open) {
+                                        setSearchTerm('');
+                                    }
+                                }}
+                            >
+                                <DialogTrigger asChild>
+                                    <Button variant="ghost" size="icon" aria-label="Search pages" className="group h-9 w-9 cursor-pointer">
+                                        <Search className="!size-5 opacity-80 group-hover:opacity-100" />
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogHeader>
+                                        <DialogTitle>Search Clearpanel</DialogTitle>
+                                        <DialogDescription>Find a page in your workspace.</DialogDescription>
+                                    </DialogHeader>
+                                    <Input
+                                        autoFocus
+                                        value={searchTerm}
+                                        onChange={(event) => setSearchTerm(event.target.value)}
+                                        placeholder="Search pages..."
+                                        aria-label="Search pages"
+                                    />
+                                    <div className="max-h-64 space-y-1 overflow-y-auto">
+                                        {searchItems.map((item) => (
+                                            <DialogClose key={item.title} asChild>
+                                                <Link href={item.href} className="hover:bg-accent block rounded-md px-3 py-2 transition">
+                                                    <span className="block text-sm font-medium">{item.title}</span>
+                                                    <span className="text-muted-foreground text-xs">{item.description}</span>
+                                                </Link>
+                                            </DialogClose>
+                                        ))}
+                                        {searchItems.length === 0 && <p className="text-muted-foreground px-3 py-4 text-sm">No matching pages.</p>}
+                                    </div>
+                                </DialogContent>
+                            </Dialog>
                             <div className="hidden lg:flex">
                                 {rightNavItems.map((item) => (
                                     <TooltipProvider key={item.title} delayDuration={0}>

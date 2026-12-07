@@ -1,7 +1,10 @@
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
-import { Head, Link } from '@inertiajs/react';
-import { CalendarDays, Plus, Refrigerator, Search } from 'lucide-react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { CalendarDays, Plus, Refrigerator, Search, X } from 'lucide-react';
+import { useState } from 'react';
 
 type Appliance = {
     id: number;
@@ -15,11 +18,45 @@ type Appliance = {
 
 type Paginated<T> = {
     data: T[];
+    total: number;
     last_page: number;
     links: { url: string | null; label: string; active: boolean }[];
 };
 
-export default function ApplianceIndex({ appliances }: { appliances: Paginated<Appliance> }) {
+type Filters = {
+    search: string;
+    purchase_date_from: string;
+    purchase_date_to: string;
+};
+
+type Stats = {
+    registered: number;
+    major: number;
+    small: number;
+    electronic: number;
+};
+
+export default function ApplianceIndex({ appliances, stats, filters }: { appliances: Paginated<Appliance>; stats: Stats; filters: Filters }) {
+    const [search, setSearch] = useState(filters.search);
+    const [purchaseDateFrom, setPurchaseDateFrom] = useState(filters.purchase_date_from);
+    const [purchaseDateTo, setPurchaseDateTo] = useState(filters.purchase_date_to);
+    const [selectedAppliance, setSelectedAppliance] = useState<Appliance | null>(null);
+    const { errors } = usePage<{ errors: Record<string, string> }>().props;
+
+    const submitFilters = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        router.get(
+            route('appliances.index'),
+            {
+                search,
+                purchase_date_from: purchaseDateFrom,
+                purchase_date_to: purchaseDateTo,
+            },
+            { preserveState: true, preserveScroll: true, replace: true },
+        );
+    };
+
     return (
         <AppLayout breadcrumbs={[{ title: 'Appliances', href: '/appliances' }]}>
             <Head title="Appliances" />
@@ -38,10 +75,10 @@ export default function ApplianceIndex({ appliances }: { appliances: Paginated<A
 
                 <section className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
                     {[
-                        ['Registered', appliances.data.length, 'Current page', 'text-[#55d5df]'],
-                        ['Major', appliances.data.filter((item) => item.appliance_type === 'Major appliances').length, 'Category', 'text-[#66b8df]'],
-                        ['Small', appliances.data.filter((item) => item.appliance_type === 'Small appliances').length, 'Category', 'text-[#62cfa1]'],
-                        ['Electronic', appliances.data.filter((item) => item.appliance_type === 'Consumer electronic').length, 'Category', 'text-[#e0a76e]'],
+                        ['Registered', stats.registered, 'All inventory', 'text-[#55d5df]'],
+                        ['Major', stats.major, 'Category', 'text-[#66b8df]'],
+                        ['Small', stats.small, 'Category', 'text-[#62cfa1]'],
+                        ['Electronic', stats.electronic, 'Category', 'text-[#e0a76e]'],
                     ].map(([label, value, period, color]) => (
                         <div key={String(label)} className="rounded-[5px] border border-[#1d4654] bg-[#0e3341] px-4 py-3">
                             <div className="flex items-start justify-between">
@@ -55,20 +92,72 @@ export default function ApplianceIndex({ appliances }: { appliances: Paginated<A
                     ))}
                 </section>
 
+                <section className="mb-4 rounded-[5px] border border-[#1d4654] bg-[#0d3040] p-4">
+                    <form
+                        onSubmit={submitFilters}
+                        className="grid gap-3 sm:grid-cols-[minmax(180px,1fr)_minmax(140px,180px)_minmax(140px,180px)_auto_auto] sm:items-end"
+                    >
+                        <label className="text-[10px] text-[#87abb6]">
+                            Search inventory
+                            <span className="relative mt-1 block">
+                                <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#789dab]" aria-hidden="true" />
+                                <Input
+                                    value={search}
+                                    onChange={(event) => setSearch(event.target.value)}
+                                    placeholder="Model, serial, customer..."
+                                    maxLength={100}
+                                    className="h-9 border-[#285565] bg-[#0b2b38] pl-9 text-xs text-[#e1f2f6] placeholder:text-[#789dab]"
+                                />
+                            </span>
+                        </label>
+                        <label className="text-[10px] text-[#87abb6]">
+                            Purchased from
+                            <span className="relative mt-1 block">
+                                <CalendarDays className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#789dab]" aria-hidden="true" />
+                                <Input
+                                    type="date"
+                                    value={purchaseDateFrom}
+                                    onChange={(event) => setPurchaseDateFrom(event.target.value)}
+                                    className="h-9 border-[#285565] bg-[#0b2b38] pl-9 text-xs text-[#e1f2f6]"
+                                />
+                            </span>
+                        </label>
+                        <label className="text-[10px] text-[#87abb6]">
+                            Purchased to
+                            <Input
+                                type="date"
+                                value={purchaseDateTo}
+                                onChange={(event) => setPurchaseDateTo(event.target.value)}
+                                className="mt-1 h-9 border-[#285565] bg-[#0b2b38] text-xs text-[#e1f2f6]"
+                            />
+                        </label>
+                        <Button
+                            type="submit"
+                            className="h-9 rounded-[4px] border border-[#40b9b2] bg-[#178e8c] px-4 text-[11px] text-white hover:bg-[#20a09c]"
+                        >
+                            Apply filters
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => router.get(route('appliances.index'))}
+                            className="h-9 rounded-[4px] border-[#285565] bg-transparent px-3 text-[11px] text-[#b9d4dd] hover:bg-[#164354] hover:text-white"
+                        >
+                            <X className="size-3.5" /> Clear
+                        </Button>
+                    </form>
+                    {(errors.purchase_date_from || errors.purchase_date_to || errors.search) && (
+                        <p role="alert" className="mt-2 text-xs text-red-300">
+                            {errors.purchase_date_from || errors.purchase_date_to || errors.search}
+                        </p>
+                    )}
+                </section>
+
                 {appliances.data.length > 0 ? (
                     <section className="overflow-hidden rounded-[5px] border border-[#1d4654] bg-[#0d3040]">
                         <div className="flex h-12 items-center border-b border-[#1d4654] px-4">
-                            <div className="flex gap-2 text-[10px]">
-                                <span className="rounded-[3px] bg-[#155b64] px-3 py-1.5 text-[#dffaff]">All appliances</span>
-                            </div>
-                            <div className="ml-auto flex gap-2">
-                                <button className="grid size-7 place-items-center rounded-[3px] border border-[#285565] text-[#8eb3bd]" aria-label="Search appliances">
-                                    <Search className="size-3" />
-                                </button>
-                                <button className="grid size-7 place-items-center rounded-[3px] border border-[#285565] text-[#8eb3bd]" aria-label="Filter by purchase date">
-                                    <CalendarDays className="size-3" />
-                                </button>
-                            </div>
+                            <span className="rounded-[3px] bg-[#155b64] px-3 py-1.5 text-[10px] text-[#dffaff]">All appliances</span>
+                            <span className="ml-auto text-[10px] text-[#83aab5]">{appliances.total} results</span>
                         </div>
                         <div className="overflow-x-auto">
                             <table className="w-full text-left text-[10px]">
@@ -86,8 +175,12 @@ export default function ApplianceIndex({ appliances }: { appliances: Paginated<A
                                     {appliances.data.map((appliance) => (
                                         <tr key={appliance.id} className="border-b border-[#183f4d] text-[#c1d9df] last:border-0">
                                             <td className="py-3 pl-4">{appliance.appliance_type}</td>
-                                            <td className="py-3">{appliance.model_number} / {appliance.serial_number}</td>
-                                            <td className="py-3">{appliance.customer.name} ({appliance.customer.phone})</td>
+                                            <td className="py-3">
+                                                {appliance.model_number} / {appliance.serial_number}
+                                            </td>
+                                            <td className="py-3">
+                                                {appliance.customer.name} ({appliance.customer.phone})
+                                            </td>
                                             <td className="py-3">{appliance.purchase_date}</td>
                                             <td className="py-3">
                                                 <span className="rounded-[3px] bg-[#164b55] px-2 py-1 text-[9px] text-[#70d7ce]">
@@ -95,7 +188,13 @@ export default function ApplianceIndex({ appliances }: { appliances: Paginated<A
                                                 </span>
                                             </td>
                                             <td className="py-3 pr-4">
-                                                <button className="rounded-[3px] border border-[#2d5966] px-2 py-1 text-[9px] text-[#8eb3bd]">View</button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSelectedAppliance(appliance)}
+                                                    className="rounded-[3px] border border-[#2d5966] px-2 py-1 text-[9px] text-[#8eb3bd] hover:bg-[#164354] hover:text-white"
+                                                >
+                                                    View
+                                                </button>
                                             </td>
                                         </tr>
                                     ))}
@@ -121,13 +220,56 @@ export default function ApplianceIndex({ appliances }: { appliances: Paginated<A
                     <section className="rounded-[5px] border border-dashed border-[#1d4654] bg-[#0d3040] px-6 py-12 text-center">
                         <Refrigerator className="mx-auto size-9 text-[#73a4b2]" aria-hidden="true" />
                         <h2 className="mt-4 font-medium text-[#e1f2f6]">No appliances registered yet</h2>
-                        <p className="mt-1 text-[11px] text-[#789dab]">Register an appliance to keep its warranty and customer details in one place.</p>
-                        <Button asChild className="mt-5 h-9 rounded-[4px] border border-[#40b9b2] bg-[#178e8c] px-4 text-[11px] text-white hover:bg-[#20a09c]">
-                            <Link href={route('appliances.create')}>Register your first appliance</Link>
-                        </Button>
+                        <p className="mt-1 text-[11px] text-[#789dab]">
+                            {search || purchaseDateFrom || purchaseDateTo
+                                ? 'No appliances match these filters. Try changing or clearing the filters.'
+                                : 'Register an appliance to keep its warranty and customer details in one place.'}
+                        </p>
+                        {search || purchaseDateFrom || purchaseDateTo ? (
+                            <Button
+                                type="button"
+                                onClick={() => router.get(route('appliances.index'))}
+                                className="mt-5 h-9 rounded-[4px] border border-[#40b9b2] bg-[#178e8c] px-4 text-[11px] text-white hover:bg-[#20a09c]"
+                            >
+                                Clear filters
+                            </Button>
+                        ) : (
+                            <Button
+                                asChild
+                                className="mt-5 h-9 rounded-[4px] border border-[#40b9b2] bg-[#178e8c] px-4 text-[11px] text-white hover:bg-[#20a09c]"
+                            >
+                                <Link href={route('appliances.create')}>Register your first appliance</Link>
+                            </Button>
+                        )}
                     </section>
                 )}
             </main>
+            <Dialog open={selectedAppliance !== null} onOpenChange={(open) => !open && setSelectedAppliance(null)}>
+                <DialogContent className="border-[#285565] bg-[#0d3040] text-[#e1f2f6]">
+                    {selectedAppliance && (
+                        <>
+                            <DialogHeader>
+                                <DialogTitle className="text-[#edfaff]">{selectedAppliance.appliance_type}</DialogTitle>
+                                <DialogDescription className="text-[#87abb6]">Appliance and warranty details</DialogDescription>
+                            </DialogHeader>
+                            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                                <dt className="text-[#87abb6]">Customer</dt>
+                                <dd>{selectedAppliance.customer.name}</dd>
+                                <dt className="text-[#87abb6]">Phone</dt>
+                                <dd>{selectedAppliance.customer.phone}</dd>
+                                <dt className="text-[#87abb6]">Model</dt>
+                                <dd>{selectedAppliance.model_number}</dd>
+                                <dt className="text-[#87abb6]">Serial number</dt>
+                                <dd>{selectedAppliance.serial_number}</dd>
+                                <dt className="text-[#87abb6]">Purchase date</dt>
+                                <dd>{selectedAppliance.purchase_date}</dd>
+                                <dt className="text-[#87abb6]">Warranty expiry</dt>
+                                <dd>{selectedAppliance.warranty_policy.warranty_expiry}</dd>
+                            </dl>
+                        </>
+                    )}
+                </DialogContent>
+            </Dialog>
         </AppLayout>
     );
 }

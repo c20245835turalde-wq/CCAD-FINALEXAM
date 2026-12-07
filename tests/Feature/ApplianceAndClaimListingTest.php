@@ -46,6 +46,49 @@ class ApplianceAndClaimListingTest extends TestCase
                 ->where('appliances.data.0.warranty_policy.warranty_expiry', fn ($value) => Carbon::parse($value)->timezone(config('app.timezone'))->toDateString() === '2027-01-15'));
     }
 
+    public function test_appliance_index_filters_by_customer_and_purchase_date_but_keeps_global_counts(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $customer = Customer::create(['name' => 'Jamie Rivera', 'phone' => '555-0103']);
+
+        $majorAppliance = $customer->appliances()->create([
+            'appliance_type' => 'Major appliances',
+            'model_number' => 'MODEL-101',
+            'serial_number' => 'SERIAL-101',
+            'purchase_date' => '2025-01-15',
+        ]);
+        $majorAppliance->warrantyPolicy()->create(['warranty_expiry' => '2027-01-15']);
+
+        $smallAppliance = $customer->appliances()->create([
+            'appliance_type' => 'Small appliances',
+            'model_number' => 'MODEL-102',
+            'serial_number' => 'SERIAL-102',
+            'purchase_date' => '2026-02-15',
+        ]);
+        $smallAppliance->warrantyPolicy()->create(['warranty_expiry' => '2028-02-15']);
+
+        $this->get('/appliances?search=Jamie%20Rivera&purchase_date_from=2025-01-01&purchase_date_to=2025-12-31')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('appliances/index')
+                ->where('appliances.total', 1)
+                ->where('appliances.data.0.serial_number', 'SERIAL-101')
+                ->where('stats.registered', 2)
+                ->where('stats.major', 1)
+                ->where('stats.small', 1)
+                ->where('stats.electronic', 0)
+                ->where('filters.search', 'Jamie Rivera'));
+    }
+
+    public function test_appliance_index_rejects_a_purchase_date_range_with_an_earlier_end_date(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get('/appliances?purchase_date_from=2025-12-31&purchase_date_to=2025-01-01')
+            ->assertRedirect()
+            ->assertSessionHasErrors('purchase_date_to');
+    }
+
     public function test_claim_index_prompts_to_register_an_appliance_when_none_exist(): void
     {
         $this->actingAs(User::factory()->create());

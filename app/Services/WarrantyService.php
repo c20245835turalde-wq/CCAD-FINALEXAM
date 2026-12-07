@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\WarrantyClaim;
 use App\Models\WarrantyPolicy;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -14,17 +15,58 @@ use Illuminate\Validation\ValidationException;
 
 class WarrantyService
 {
-    public function applianceListing(): LengthAwarePaginator
+    /**
+     * @param  array{search?: string|null, purchase_date_from?: string|null, purchase_date_to?: string|null}  $filters
+     * @return array{
+     *     appliances: LengthAwarePaginator,
+     *     stats: array{registered: int, major: int, small: int, electronic: int},
+     *     filters: array{search: string, purchase_date_from: string, purchase_date_to: string}
+     * }
+     */
+    public function applianceListing(array $filters = []): array
     {
-        return Appliance::query()
+        $query = Appliance::query()
             ->select(['id', 'customer_id', 'appliance_type', 'model_number', 'serial_number', 'purchase_date'])
             ->with([
                 'customer:id,name,phone',
                 'warrantyPolicy:id,appliance_id,warranty_expiry',
             ])
-            ->orderByDesc('id')
-            ->paginate(15)
-            ->withQueryString();
+            ->when($filters['search'] ?? null, function (Builder $query, string $search) {
+                $query->where(function (Builder $query) use ($search) {
+                    $query->where('appliance_type', 'like', "%{$search}%")
+                        ->orWhere('model_number', 'like', "%{$search}%")
+                        ->orWhere('serial_number', 'like', "%{$search}%")
+                        ->orWhereHas('customer', function (Builder $query) use ($search) {
+                            $query->where('name', 'like', "%{$search}%")
+                                ->orWhere('phone', 'like', "%{$search}%");
+                        });
+                });
+            })
+            ->when($filters['purchase_date_from'] ?? null, fn (Builder $query, string $date) => $query->whereDate('purchase_date', '>=', $date))
+            ->when($filters['purchase_date_to'] ?? null, fn (Builder $query, string $date) => $query->whereDate('purchase_date', '<=', $date))
+            ->orderByDesc('id');
+
+        $stats = Appliance::query()
+            ->selectRaw('COUNT(*) as registered')
+            ->selectRaw('COALESCE(SUM(CASE WHEN appliance_type = ? THEN 1 ELSE 0 END), 0) as major', ['Major appliances'])
+            ->selectRaw('COALESCE(SUM(CASE WHEN appliance_type = ? THEN 1 ELSE 0 END), 0) as small', ['Small appliances'])
+            ->selectRaw('COALESCE(SUM(CASE WHEN appliance_type = ? THEN 1 ELSE 0 END), 0) as electronic', ['Consumer electronic'])
+            ->first();
+
+        return [
+            'appliances' => $query->paginate(15)->withQueryString(),
+            'stats' => [
+                'registered' => (int) $stats->registered,
+                'major' => (int) $stats->major,
+                'small' => (int) $stats->small,
+                'electronic' => (int) $stats->electronic,
+            ],
+            'filters' => [
+                'search' => $filters['search'] ?? '',
+                'purchase_date_from' => $filters['purchase_date_from'] ?? '',
+                'purchase_date_to' => $filters['purchase_date_to'] ?? '',
+            ],
+        ];
     }
 
     /**
