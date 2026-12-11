@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { ShieldCheck } from 'lucide-react';
 
 type Claim = {
@@ -48,6 +48,7 @@ export default function WarrantyClaimIndex({ claims, hasAppliances }: { claims: 
                                         <th className="p-3">Defect</th>
                                         <th className="p-3">Status</th>
                                         <th className="p-3">Approved amount</th>
+                                        <th className="p-3">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -61,6 +62,25 @@ export default function WarrantyClaimIndex({ claims, hasAppliances }: { claims: 
                                             <td className="max-w-sm p-3">{claim.defect_description}</td>
                                             <td className="p-3 capitalize">{claim.claim_status}</td>
                                             <td className="p-3">{claim.payout?.approved_amount ?? '—'}</td>
+                                            <td className="p-3">
+                                                <div className="flex gap-2">
+                                                    <Button asChild size="sm" variant="outline">
+                                                        <Link href={route('warranty-claims.edit', claim.id)}>Edit</Link>
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        size="sm"
+                                                        variant="destructive"
+                                                        onClick={() => {
+                                                            if (window.confirm('Delete this warranty claim?')) {
+                                                                router.delete(route('warranty-claims.destroy', claim.id));
+                                                            }
+                                                        }}
+                                                    >
+                                                        Delete
+                                                    </Button>
+                                                </div>
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>

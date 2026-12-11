@@ -31,10 +31,27 @@ class WarrantyClaimController extends Controller
         return to_route('warranty-claims.index')->with('success', 'Warranty claim recorded successfully.');
     }
 
+    public function edit(WarrantyClaim $warrantyClaim, WarrantyService $service): Response
+    {
+        $warrantyClaim->load(['warrantyPolicy.appliance', 'payout']);
+
+        return Inertia::render('warranty-claims/edit', [
+            'claim' => $warrantyClaim,
+            'appliances' => $service->appliancesForClaimForm(),
+        ]);
+    }
+
     public function update(UpdateWarrantyClaimRequest $request, WarrantyClaim $warrantyClaim, WarrantyService $service): RedirectResponse
     {
         $service->updateClaim($warrantyClaim, $request->validated());
 
         return to_route('warranty-claims.index')->with('success', 'Warranty claim updated successfully.');
+    }
+
+    public function destroy(WarrantyClaim $warrantyClaim, WarrantyService $service): RedirectResponse
+    {
+        $service->deleteClaim($warrantyClaim);
+
+        return to_route('warranty-claims.index')->with('success', 'Warranty claim deleted successfully.');
     }
 }

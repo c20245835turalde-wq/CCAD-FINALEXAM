@@ -188,13 +188,32 @@ export default function ApplianceIndex({ appliances, stats, filters }: { applian
                                                 </span>
                                             </td>
                                             <td className="py-3 pr-4">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setSelectedAppliance(appliance)}
-                                                    className="rounded-[3px] border border-[#2d5966] px-2 py-1 text-[9px] text-[#8eb3bd] hover:bg-[#164354] hover:text-white"
-                                                >
-                                                    View
-                                                </button>
+                                                <div className="flex gap-2">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setSelectedAppliance(appliance)}
+                                                        className="rounded-[3px] border border-[#2d5966] px-2 py-1 text-[9px] text-[#8eb3bd] hover:bg-[#164354] hover:text-white"
+                                                    >
+                                                        View
+                                                    </button>
+                                                    <Link
+                                                        href={route('appliances.edit', appliance.id)}
+                                                        className="rounded-[3px] border border-[#40b9b2] px-2 py-1 text-[9px] text-[#70d7ce] hover:bg-[#178e8c] hover:text-white"
+                                                    >
+                                                        Edit
+                                                    </Link>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            if (window.confirm('Delete this appliance and its warranty records?')) {
+                                                                router.delete(route('appliances.destroy', appliance.id));
+                                                            }
+                                                        }}
+                                                        className="rounded-[3px] border border-[#76505a] px-2 py-1 text-[9px] text-[#e59aa7] hover:bg-[#713943] hover:text-white"
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))}

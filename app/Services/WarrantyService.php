@@ -174,6 +174,32 @@ class WarrantyService
         });
     }
 
+    public function deleteAppliance(Appliance $appliance): void
+    {
+        DB::transaction(function () use ($appliance) {
+            $appliance->loadMissing('warrantyPolicy.claims.payout');
+
+            if ($appliance->warrantyPolicy) {
+                foreach ($appliance->warrantyPolicy->claims as $claim) {
+                    $claim->payout()->delete();
+                    $claim->delete();
+                }
+
+                $appliance->warrantyPolicy->delete();
+            }
+
+            $appliance->delete();
+        });
+    }
+
+    public function deleteClaim(WarrantyClaim $claim): void
+    {
+        DB::transaction(function () use ($claim) {
+            $claim->payout()->delete();
+            $claim->delete();
+        });
+    }
+
     private function saveClaim(WarrantyPolicy $policy, ?WarrantyClaim $claim, array $data): WarrantyClaim
     {
         $claimDate = CarbonImmutable::parse($data['claim_date'])->startOfDay();

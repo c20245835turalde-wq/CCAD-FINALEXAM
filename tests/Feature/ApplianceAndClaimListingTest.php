@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Customer;
 use App\Models\User;
+use App\Services\WarrantyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -148,5 +149,61 @@ class ApplianceAndClaimListingTest extends TestCase
                 ->where('appliances.0.customer.name', 'Jamie Rivera')
                 ->where('appliances.0.appliance_type', 'Washer')
                 ->where('appliances.0.serial_number', 'SERIAL-300'));
+    }
+
+    public function test_appliance_edit_page_and_delete_endpoint_remove_the_appliance(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $appliance = app(WarrantyService::class)->createAppliance([
+            'customer_name' => 'Jamie Rivera',
+            'customer_phone' => '555-0104',
+            'appliance_type' => 'Major appliances',
+            'model_number' => '4001',
+            'serial_number' => 'SN-400',
+            'purchase_date' => '2025-01-15',
+            'warranty_expiry' => '2027-01-15',
+        ]);
+
+        $this->get("/appliances/{$appliance->id}/edit")
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('appliances/edit')
+                ->where('appliance.id', $appliance->id));
+
+        $this->delete("/appliances/{$appliance->id}")
+            ->assertRedirect('/appliances');
+
+        $this->assertDatabaseMissing('appliances', ['id' => $appliance->id]);
+    }
+
+    public function test_claim_edit_page_and_delete_endpoint_remove_the_claim(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $appliance = app(WarrantyService::class)->createAppliance([
+            'customer_name' => 'Jamie Rivera',
+            'customer_phone' => '555-0105',
+            'appliance_type' => 'Small appliances',
+            'model_number' => '5001',
+            'serial_number' => 'SN-500',
+            'purchase_date' => '2025-01-15',
+            'warranty_expiry' => '2027-01-15',
+        ]);
+        $claim = app(WarrantyService::class)->createClaim([
+            'appliance_id' => $appliance->id,
+            'claim_date' => '2026-01-15',
+            'defect_description' => 'Power issue',
+            'claim_status' => 'pending',
+        ]);
+
+        $this->get("/warranty-claims/{$claim->id}/edit")
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('warranty-claims/edit')
+                ->where('claim.id', $claim->id));
+
+        $this->delete("/warranty-claims/{$claim->id}")
+            ->assertRedirect('/warranty-claims');
+
+        $this->assertDatabaseMissing('warranty_claims', ['id' => $claim->id]);
     }
 }

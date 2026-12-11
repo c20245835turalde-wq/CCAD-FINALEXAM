@@ -30,10 +30,26 @@ class ApplianceController extends Controller
         return to_route('appliances.index')->with('success', 'Appliance registered successfully.');
     }
 
+    public function edit(Appliance $appliance): Response
+    {
+        $appliance->load(['customer', 'warrantyPolicy']);
+
+        return Inertia::render('appliances/edit', [
+            'appliance' => $appliance,
+        ]);
+    }
+
     public function update(UpdateApplianceRequest $request, Appliance $appliance, WarrantyService $service): RedirectResponse
     {
         $service->updateAppliance($appliance, $request->validated());
 
         return to_route('appliances.index')->with('success', 'Appliance updated successfully.');
+    }
+
+    public function destroy(Appliance $appliance, WarrantyService $service): RedirectResponse
+    {
+        $service->deleteAppliance($appliance);
+
+        return to_route('appliances.index')->with('success', 'Appliance deleted successfully.');
     }
 }

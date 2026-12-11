@@ -13,8 +13,8 @@ Route::get('/', function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
-    Route::resource('appliances', ApplianceController::class)->only(['index', 'create', 'store', 'update']);
-    Route::resource('warranty-claims', WarrantyClaimController::class)->only(['index', 'create', 'store', 'update']);
+    Route::resource('appliances', ApplianceController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
+    Route::resource('warranty-claims', WarrantyClaimController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
 });
 
 require __DIR__.'/settings.php';
